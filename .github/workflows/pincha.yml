@@ -1,0 +1,32 @@
+name: Pincha Auto Update
+
+on:
+  schedule:
+    # Prathi 15 min ki okasari run avuthundhi - UTC time
+    # IST 6:00 AM = UTC 00:30 AM - Nuvvu time marchukovachu
+    - cron: '*/15 * * * *'
+  workflow_dispatch:  # Manual ga Run cheyyataniki - button vasthundhi
+
+jobs:
+  check-level:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code teesukovali
+        uses: actions/checkout@v4
+
+      - name: Python setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Chrome + Selenium install
+        run: |
+          pip install selenium requests
+          sudo apt-get update
+          sudo apt-get install -y google-chrome-stable
+
+      - name: Pincha Level Check + Telegram
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python pincha_final.py
