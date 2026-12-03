@@ -1,4 +1,4 @@
-# pincha_final.py - FINAL V3 - Telegram + App Live - Date OR Time edi marina Message
+# pincha_final.py - FINAL V3 - Telegram + App Live
 import os
 import time
 import re
@@ -60,7 +60,6 @@ def get_level():
             driver.find_element(By.TAG_NAME, "body").send_keys(Keys.ESCAPE)
             time.sleep(2)
         except: pass
-
         print("2. DATA click...")
         for _ in range(3):
             try:
@@ -73,7 +72,6 @@ def get_level():
             except: pass
             time.sleep(3)
         time.sleep(8)
-
         print("3. Search Pincha...")
         inputs = driver.find_elements(By.XPATH, "//input")
         search_box = None
@@ -96,14 +94,13 @@ def get_level():
         search_box.clear()
         search_box.send_keys("Pincha")
         time.sleep(8)
-
         print("4. Pincha Row...")
         row = driver.find_element(By.XPATH, "//*[contains(text(),'Pincha Project-sw')]")
         tr = row.find_element(By.XPATH, "./ancestor::tr[1]")
         cols = tr.find_elements(By.TAG_NAME, "td")
         station = cols[1].text
         level = cols[2].text
-        full_dt = cols[3].text.strip()  # Ex: "03/12/2026 18:00:00"
+        full_dt = cols[3].text.strip()
         print(f"Current: {station} | {level} | {full_dt}")
         driver.quit()
         return station, level, full_dt, None, None
@@ -118,28 +115,20 @@ if __name__ == "__main__":
     if not level:
         print("FAILED")
         exit(0)
-
-    # ===== DATE NI VERU, TIME NI VERU VIDAGOTTADAM =====
-    # full_dt = "03/12/2026 18:00:00"
     parts = full_dt.split()
-    curr_date = parts[0] if len(parts) >= 1 else full_dt  # 03/12/2026
-    curr_time = parts[1] if len(parts) >= 2 else ""       # 18:00:00
-
-    last_full = get_last()  # Ex: "03/12/2026 17:00:00"
+    curr_date = parts[0] if len(parts) >= 1 else full_dt
+    curr_time = parts[1] if len(parts) >= 2 else ""
+    last_full = get_last()
     last_parts = last_full.split()
     last_date = last_parts[0] if len(last_parts) >= 1 else ""
     last_time = last_parts[1] if len(last_parts) >= 2 else ""
-
     print(f"Last -> Date: {last_date} | Time: {last_time}")
     print(f"Curr -> Date: {curr_date} | Time: {curr_time}")
-
-    # ===== APP KOSAM - APWRIMS M -> FT CONVERT - EPPUDU SAVE AVUTHUNDHI =====
-    # APWRIMS lo level = "299.62" / "299.62 m" - edhi vachina number matrame teesukuntam
+    # APP KOSAM - M -> FT
     try:
         clean_level = re.sub(r'[^0-9.]', '', str(level))
         level_m = float(clean_level)
         level_ft = round(level_m * 3.28084, 3)
-        # App lo chupinchadaniki - 03-12-2026 06:00 PM laga marcham
         try:
             dt_obj = datetime.strptime(full_dt, "%d/%m/%Y %H:%M:%S")
             app_datetime = dt_obj.strftime("%d-%m-%Y %I:%M %p")
@@ -155,14 +144,10 @@ if __name__ == "__main__":
         print(f"App Live Updated: {live_data}")
     except Exception as e:
         print(f"App Live Save Failed: {e}")
-
-    # ===== DATE OR TIME - EDI MARINA MESSAGE =====
     date_changed = (curr_date != last_date)
     time_changed = (curr_time != last_time)
-
     print(f"Date marindha? {date_changed}")
     print(f"Time marindha? {time_changed}")
-
     if date_changed or time_changed:
         if date_changed and time_changed:
             reason = "📅 Date + 🕒 Time rendu marayi"
@@ -170,11 +155,10 @@ if __name__ == "__main__":
             reason = "📅 Date marindhi"
         else:
             reason = "🕒 Time marindhi - Kottha Reading vachindhi"
-
         print(f"🆕 {reason} - Message pampisthunna...")
         msg = f"📍 <b>PINCHA PROJECT - NEW UPDATE</b>\n\n{reason}\n\n🏔️ Station: {station}\n💧 Water Level: <b>{level}</b>\n📅 Date: {curr_date}\n🕒 Time: {curr_time}\n\n✅ Kottha reading vachindhi"
         send(msg)
         save_last(full_dt)
         print("✅ Sent + Saved")
     else:
-        print("⏭️ Date kuda maraledu, Time kuda maraledu - Message PAMPATLEDHU - Kani App Live matram update ayindhi")
+        print("⏭️ Date kuda maraledu, Time kuda maraledu - Message PAMPATLEDHU")
