@@ -2,10 +2,11 @@ name: Pincha Auto Update
 
 on:
   schedule:
-    # Prathi 15 min ki okasari run avuthundhi - UTC time
-    # IST 6:00 AM = UTC 00:30 AM - Nuvvu time marchukovachu
     - cron: '*/15 * * * *'
-  workflow_dispatch:  # Manual ga Run cheyyataniki - button vasthundhi
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   check-level:
@@ -22,11 +23,18 @@ jobs:
       - name: Chrome + Selenium install
         run: |
           pip install selenium requests
-          sudo apt-get update
-          sudo apt-get install -y google-chrome-stable
 
       - name: Pincha Level Check + Telegram
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_CHAT_ID_2: ${{ secrets.TELEGRAM_CHAT_ID_2 }}
         run: python pincha_final.py
+
+      - name: Last Time ni GitHub lo Save Cheyyi
+        run: |
+          git config user.name "pincha-bot"
+          git config user.email "bot@pincha.com"
+          git add last_sent.txt
+          git diff --cached --quiet || git commit -m "Update last sent time - auto"
+          git push
