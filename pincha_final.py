@@ -1,7 +1,10 @@
-# pincha_final.py - FINAL V2 - Date OR Time edi marina Message
+# pincha_final.py - FINAL V3 - Telegram + App Live - Date OR Time edi marina Message
 import os
 import time
+import re
+import json
 import requests
+from datetime import datetime
 from selenium import webdriver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.chrome.options import Options
@@ -130,6 +133,29 @@ if __name__ == "__main__":
     print(f"Last -> Date: {last_date} | Time: {last_time}")
     print(f"Curr -> Date: {curr_date} | Time: {curr_time}")
 
+    # ===== APP KOSAM - APWRIMS M -> FT CONVERT - EPPUDU SAVE AVUTHUNDHI =====
+    # APWRIMS lo level = "299.62" / "299.62 m" - edhi vachina number matrame teesukuntam
+    try:
+        clean_level = re.sub(r'[^0-9.]', '', str(level))
+        level_m = float(clean_level)
+        level_ft = round(level_m * 3.28084, 3)
+        # App lo chupinchadaniki - 03-12-2026 06:00 PM laga marcham
+        try:
+            dt_obj = datetime.strptime(full_dt, "%d/%m/%Y %H:%M:%S")
+            app_datetime = dt_obj.strftime("%d-%m-%Y %I:%M %p")
+        except:
+            app_datetime = f"{curr_date} {curr_time}"
+        live_data = {
+            "level_m": f"{level_m:.3f}",
+            "level_ft": f"{level_ft:.3f}",
+            "datetime": app_datetime
+        }
+        with open('apwrims_live.json', 'w', encoding='utf-8') as f:
+            json.dump(live_data, f, indent=2)
+        print(f"App Live Updated: {live_data}")
+    except Exception as e:
+        print(f"App Live Save Failed: {e}")
+
     # ===== DATE OR TIME - EDI MARINA MESSAGE =====
     date_changed = (curr_date != last_date)
     time_changed = (curr_time != last_time)
@@ -138,7 +164,6 @@ if __name__ == "__main__":
     print(f"Time marindha? {time_changed}")
 
     if date_changed or time_changed:
-        # Edi marindo telusthundhi - dani batti message lo cheptham
         if date_changed and time_changed:
             reason = "📅 Date + 🕒 Time rendu marayi"
         elif date_changed:
@@ -152,4 +177,4 @@ if __name__ == "__main__":
         save_last(full_dt)
         print("✅ Sent + Saved")
     else:
-        print("⏭️ Date kuda maraledu, Time kuda maraledu - Message PAMPATLEDHU")
+        print("⏭️ Date kuda maraledu, Time kuda maraledu - Message PAMPATLEDHU - Kani App Live matram update ayindhi")
